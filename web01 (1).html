@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pollution Awareness Portal</title>
+  <style>
+    body {font-family: Arial, sans-serif;margin:0;padding:0;background:#f8f8f8;color:#333;}
+    header {background:#2c3e50;color:white;padding:15px;text-align:center;}
+    nav {background:#34495e;padding:10px;text-align:center;}
+    nav button {margin:5px;padding:10px 15px;border:none;border-radius:5px;background:#2980b9;color:white;cursor:pointer;}
+    section {padding:20px;}
+    .card {background:white;padding:20px;margin:15px 0;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,0.15);} 
+    #clock {font-size:18px;font-weight:bold;}
+    .scale {margin:10px 0;padding:10px;background:#ecf0f1;border-radius:5px;}
+    footer {background:#2c3e50;color:white;text-align:center;padding:15px;margin-top:20px;}
+    #forecast, #compareResult {margin-top:10px;}
+    .tip {background:#dff9fb;padding:10px;margin-top:10px;border-left:5px solid #22a6b3;}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Pollution Awareness Portal</h1>
+    <div id="clock"></div>
+  </header>
+  
+  <nav>
+    <button onclick="showSection('intro')">Introduction</button>
+    <button onclick="showSection('air')">Air Pollution</button>
+    <button onclick="showSection('water')">Water Pollution</button>
+    <button onclick="showSection('noise')">Noise Pollution</button>
+    <button onclick="showSection('news')">Daily News</button>
+  </nav>
+
+  <section id="intro" class="card">
+    <h2>Introduction to Pollution</h2>
+     <p>Pollution is the introduction of harmful substances into the environment. It causes damage to air, water, and soil quality and has adverse effects on human health and ecosystems.<br>
+     Pollution means making our natural environment (air, water, soil, or even noise levels) dirty, harmful, or unsafe by adding unwanted substances. These substances are called pollutants. They can be natural (like volcanic ash, forest fires) or man-made (like smoke from factories, plastic waste, chemicals).
+
+     Pollution affects human health, animals, plants, and the balance of ecosystems. It reduces the quality of life and causes global problems like climate change, global warming, and ozone layer depletion.</p>
+    
+    <h3>📌 Main Types of Pollution</h3>
+
+<p>Air Pollution – Release of harmful gases and particles into the air (e.g., smoke, CO₂, SO₂).<br>
+Causes: Vehicles, industries, burning fossil fuels.<br>
+Effects: Respiratory diseases, acid rain, global warming.</p>
+
+<p>Water Pollution – Contamination of rivers, lakes, oceans, and groundwater.<br>
+Causes: Industrial waste, sewage, oil spills, plastics.<br>
+Effects: Unsafe drinking water, aquatic life death, water-borne diseases.</p>
+
+<p>Soil Pollution – Degradation of land by chemicals, waste, or deforestation.<br>
+Causes: Pesticides, plastic dumping, industrial chemicals.<br>
+Effects: Loss of fertility, reduced food quality, groundwater contamination.</p>
+
+<p>Noise Pollution – Excessive, unpleasant sound disturbing humans and animals.<br>
+Causes: Traffic, loudspeakers, construction, industries.<br>
+Effects: Stress, hearing loss, disturbed sleep.</p>
+
+<p>Radioactive/Thermal/Light Pollution – Special types caused by nuclear waste, hot water from industries, or excessive artificial light.</p>
+    
+    
+    <div id="ecoTip" class="tip"></div>
+  </section>
+
+  <section id="air" class="card" style="display:none;">
+    <h2>Air Pollution</h2>
+    <p><b>Causes:</b> Vehicle emissions, factories, burning of fossil fuels.</p>
+    <p><b>Effects:</b> Respiratory issues, smog, acid rain, climate change.</p>
+    <p><b>Prevention:</b> Use clean energy, public transport, plant trees.</p>
+    <div class="scale">Current AQI: <span id="aqiValue">Loading...</span></div>
+    <canvas id="aqiChart" width="300" height="150"></canvas>
+  </section>
+
+  <section id="water" class="card" style="display:none;">
+    <h2>Water Pollution</h2>
+    <p><b>Causes:</b> Industrial waste, sewage, plastics, oil spills.</p>
+    <p><b>Effects:</b> Diseases, marine ecosystem damage, unsafe drinking water.</p>
+    <p><b>Prevention:</b> Proper waste management, reduce plastic, wastewater treatment.</p>
+    <div class="scale">Water Quality Index: <span id="wqiValue">Loading...</span></div>
+  </section>
+
+  <section id="noise" class="card" style="display:none;">
+    <h2>Noise Pollution</h2>
+    <p><b>Causes:</b> Traffic, loudspeakers, industries.</p>
+    <p><b>Effects:</b> Hearing loss, stress, sleep disturbance.</p>
+    <p><b>Prevention:</b> Noise barriers, strict laws, awareness.</p>
+    <div class="scale">Live Noise Level: <span id="noiseLevel">--</span> dB</div>
+  </section>
+
+  <section id="news" class="card" style="display:none;">
+    <h2>Daily Pollution News</h2>
+    <ul id="newsList"></ul>
+    <h3>Weather Forecast</h3>
+    <div id="forecast"></div>
+
+    <h3>Compare Cities</h3>
+    <input type="text" id="city1" placeholder="Enter City 1">
+    <input type="text" id="city2" placeholder="Enter City 2">
+    <button onclick="compareCities()">Compare</button>
+    <div id="compareResult"></div>
+  </section>
+
+  <footer>
+    <p>Pollution Awareness Portal © 2025 | Auto-refresh every 15 mins</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    // Section toggle
+    function showSection(id){
+      document.querySelectorAll('section').forEach(sec=>sec.style.display='none');
+      document.getElementById(id).style.display='block';
+    }
+
+    // Live Clock
+    function updateClock(){
+      document.getElementById('clock').innerText=new Date().toLocaleString();
+    }
+    setInterval(updateClock,1000);updateClock();
+
+    // Eco Tips
+    const tips=["Save energy by switching off unused lights.","Reduce, reuse, recycle.","Plant trees to absorb carbon dioxide.","Avoid single-use plastics.","Use public transportation."];
+    document.getElementById('ecoTip').innerText = "Tip: "+tips[Math.floor(Math.random()*tips.length)];
+
+    // AQI Chart (Mock data)
+    const ctx=document.getElementById('aqiChart');
+    const aqiChart=new Chart(ctx,{type:'line',data:{labels:['1h','2h','3h','4h','5h','6h'],datasets:[{label:'AQI Forecast',data:[120,135,140,125,110,100],borderColor:'red',fill:false}]}});
+    document.getElementById('aqiValue').innerText="135 (Unhealthy)";
+
+    // WQI Mock
+    document.getElementById('wqiValue').innerText="65 (Moderate)";
+
+    // Noise Meter
+    async function startNoiseMeter(){
+      try{
+        const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        const audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+        const analyser=audioCtx.createAnalyser();
+        const source=audioCtx.createMediaStreamSource(stream);
+        source.connect(analyser);
+        const data=new Uint8Array(analyser.frequencyBinCount);
+        function update(){
+          analyser.getByteFrequencyData(data);
+          let values=data.reduce((a,b)=>a+b,0)/data.length;
+          let db=Math.round(values/2);
+          document.getElementById('noiseLevel').innerText=db;
+          requestAnimationFrame(update);
+        }
+        update();
+      }catch(e){document.getElementById('noiseLevel').innerText="Permission denied";}
+    }
+    startNoiseMeter();
+
+    // Pollution News (Mock data)
+    const news=["Delhi records severe AQI levels today.","Mumbai launches new waste treatment project.","Bengaluru sees improvement in water quality."];
+    const newsList=document.getElementById('newsList');
+    news.forEach(n=>{let li=document.createElement('li');li.innerText=n;newsList.appendChild(li);});
+
+    // Forecast (Mock)
+    document.getElementById('forecast').innerHTML="<p>Mon: 32°C Sunny</p><p>Tue: 30°C Cloudy</p><p>Wed: 29°C Rain</p><p>Thu: 31°C Sunny</p><p>Fri: 33°C Sunny</p>";
+
+    // Compare Cities (Mock)
+    function compareCities(){
+      const c1=document.getElementById('city1').value;
+      const c2=document.getElementById('city2').value;
+      document.getElementById('compareResult').innerHTML=`<b>${c1}</b>: AQI 140, Temp 32°C<br><b>${c2}</b>: AQI 90, Temp 28°C`;
+    }
+
+    // AQI Alerts
+    if(135>150){alert("Warning! AQI levels are hazardous!");}
+
+    // Auto Refresh every 15 min (mock reload)
+    setInterval(()=>{location.reload();},900000);
+  </script>
+</body>
+</html>
